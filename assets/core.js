@@ -143,7 +143,48 @@ function clan(o){
   return name+'  ['+tag+']';
 }
 
-const GENS={band,podcast,dnd,clan};
+
+/* ================= TAVERN ================= */
+const TAV={
+  classic:{adj:['prancing','golden','sleeping','laughing','wandering','jolly','merry','silver','crooked','winking','green','old','red','white','lucky','singing','dancing','hungry','faithful','gentle'],
+           noun:['pony','dragon','griffin','boar','stag','lantern','kettle','crown','owl','badger','goose','hound','swan','bell','hearth','wheel','fox','hare','oak','plough']},
+  seedy:{adj:['rusty','drunken','broken','muddy','blind','grinning','leaky','black','one-eyed','rotten','gutter','sloshing','crooked','sticky','howling','lost','sly','mangy','soggy','toothless'],
+         noun:['rat','bucket','dagger','barrel','cutpurse','gallows','wyvern','ogre','goblin','boot','eel','tankard','gutter','crow','mongrel','dice','knuckle','lamp','cellar','pig']},
+  fancy:{adj:['gilded','velvet','silver','royal','emerald','ivory','sapphire','crimson','opal','gentle','golden','marble','noble','radiant','starlit','amber','pearl','regal','scarlet','satin'],
+         noun:['goblet','swan','rose','unicorn','chalice','peacock','crown','lily','harp','phoenix','garden','fountain','lyre','candle','throne','orchid','mirror','sceptre','dove','griffin']},
+  seaside:{adj:['salty','drowned','barnacled','briny','sunken','stormy','rolling','tidal','foggy','drifting','tipsy','rusty','windswept','sandy','bilge','lucky','green','merry','singing','sea-worn'],
+           noun:['mermaid','anchor','kraken','gull','lobster','compass','oar','harpoon','barnacle','whale','lighthouse','cutlass','net','pearl','shell','crab','tide','keel','parrot','sail']},
+  dwarven:{adj:['iron','stone','molten','granite','copper','deep','frothing','bearded','anvil','golden','smoky','ember','hammered','foaming','sturdy','rumbling','old','mithril','coal','bronze'],
+           noun:['anvil','tankard','pickaxe','forge','hammer','beard','mine','keg','ingot','helm','axe','boulder','furnace','barrel','cart','gem','tunnel','bellows','vault','mug']},
+};
+const TAV_PL=['Rest','Head','Arms','Inn','Tavern','Alehouse','Hearth','Den','Tap','Respite','Haven','Hall','Taproom','Lodge'];
+const TAV_NM=['Mabel','Old Tom','Hilda','Bram','Greta','Wendel','Mother Moss','Barnaby','Ysolde','Gorm','Marta','Pip','Dorran','Agnes','Fenwick','Elsie'];
+function tavern(o){
+  const g=TAV[o.style]||TAV[R(Object.keys(TAV))],A=g.adj,N=g.noun;
+  const pats=[()=>'The '+R(A)+' '+R(N),()=>'The '+R(A)+' '+R(N),()=>'The '+R(N)+' and '+R(N),()=>'The '+R(N)+"'s "+R(TAV_PL),()=>R(TAV_NM)+"'s "+R(TAV_PL),()=>'The '+R(A)+' '+R(N)+' '+R(['Inn','Tavern','Alehouse','Taproom'])];
+  return title(R(pats)()).replace(/-([a-z])/g,(m,c)=>'-'+c);
+}
+
+/* ================= TOWN ================= */
+const TOWN={
+  village:{a:['ash','oak','willow','elder','thorn','mill','green','bram','apple','hazel','barley','meadow','fern','briar','rush','honey','lark','pebble','clover','birch'],b:['ford','wick','bury','dale','stead','ton','by','field','brook','hollow','combe','ley','well','thorpe','den','hurst']},
+  city:{a:['kings','high','gold','silver','bright','crown','raven','lion','stone','white','north','great','iron','amber','storm','sun','star','red','grand','ever'],b:['haven','gate','spire','hold','reach','crest','bridge','port','helm','watch','vale','march','mont','bourne','cester','keep']},
+  port:{a:['salt','gull','tide','anchor','storm','shell','coral','brine','wave','cliff','harbour','fog','sea','mist','pearl','sand','wreck','rope','oyster','gale'],b:['haven','port','mouth','bay','cove','wick','sound','reach','point','strand','quay','water','head','holm','landing','ness']},
+  dwarven:{a:['Khaz','Kar','Dun','Thar','Grim','Bar','Mor','Gund','Bel','Dol','Kael','Zar','Hel','Dur','Vor','Brun'],b:['dum','gath','dor','grund','drak','hold','khar','bar','zul','mar','heim','thrum','gar','dukar','rhun','mok']},
+  elven:{a:['Ael','Lor','Sil','Thal','Ith','Cael','Elen','Mir','Nae','Quel','Sae','Ara','Fae','Ely','Lae','Ser'],b:['thalas','wen','ithil','lond','nor','duil','iel','marin','dor','ion','vanya','lindor','anor','esse','thien','ara']},
+  ruined:{a:['ash','grave','black','dead','hollow','grim','bone','shadow','ruin','mourn','cinder','wither','dusk','rot','raven','gloom','blight','sorrow','scar','dread'],b:['moor','fall','mire','hollow','barrow','fen','reach','gate','marsh','crag','vale','haven','wold','end','watch','keep']},
+};
+function town(o){
+  const g=TOWN[o.style]||TOWN[R(Object.keys(TOWN))];
+  let n='';for(let i=0;i<20;i++){const a=R(g.a),b=R(g.b);if(a.slice(-1).toLowerCase()===b[0])continue;n=cap((a+b).toLowerCase());break}
+  const r=Math.random();
+  if(/village|city|port/.test(o.style||'')&&r<0.12)return R(['Little','Upper','Lower','Old','East','West','North','South'])+' '+n;
+  if(r<0.2&&!/dwarven|elven/.test(o.style||''))return n+' '+R(['Cross','Green','Bridge','Market','Hill','End','on-Sea','Abbey']).replace('on-Sea',/port/.test(o.style||'')?'on-Sea':'Down');
+  if(r<0.26&&!/dwarven|elven/.test(o.style||''))return n+'-upon-'+cap(R(['avon','mere','brook','tide','wold','fen']));
+  return n;
+}
+
+const GENS={band,podcast,dnd,clan,tavern,town};
 function generate(kind,o,n){
   const out=new Set(),f=GENS[kind];let guard=0;
   const first=o.letter&&o.letter.trim().toUpperCase();

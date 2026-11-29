@@ -3,9 +3,11 @@ const C=window.PAGE,$=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('nf_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nf_'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const O=Object.assign({style:C.styles[0].id},store.get(C.kind+'_opts',{}));
+if(!C.styles.some(s=>s.id===O.style))O.style=C.styles[0].id;
 let favs=store.get('favs_'+C.kind,[]);
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1600)};
 
+if(C.styles.length<2){$('styles').hidden=true;$('stl').hidden=true}
 $('styles').innerHTML=C.styles.map(s=>`<button class="chip" type="button" data-id="${s.id}" aria-pressed="${O.style===s.id}">${esc(s.label)}</button>`).join('');
 $('styles').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;O.style=b.dataset.id;for(const c of $('styles').children)c.setAttribute('aria-pressed',c===b);save();run()});
 for(const el of document.querySelectorAll('[data-opt]')){
