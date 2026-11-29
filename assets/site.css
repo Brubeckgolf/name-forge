@@ -83,4 +83,4 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;border-top:1px
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .namelist{list-style:none;margin:16px 0 0;padding:0;columns:4 200px;column-gap:28px}
 .namelist li{break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
-.hero .chips{margin-top:20px}.hero .chips .chip{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
+.toc{margin-top:20px}.toc .chip{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
