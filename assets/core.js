@@ -110,7 +110,7 @@ const EPI=['the Bold','the Grey','the Wanderer','Stormborn','the Quiet','of the 
 function dnd(o){
   const race=DND[o.style]||DND[R(Object.keys(DND))];
   const sex=o.sex==='m'||o.sex==='f'?o.sex:R(['m','f']);
-  const s=race[sex];const join=(x,y)=>{for(let i=0;i<20;i++){const p=R(x),q=R(y);const w=(p+q).toLowerCase();if(q&&p.slice(-1).toLowerCase()===q[0])continue;if(/[aeiouy]{3}/.test(w)||/([^aeiouy])\1\1/.test(w))continue;return p+q}return R(x)+R(y)};
+  const s=race[sex];const join=(x,y)=>{for(let i=0;i<20;i++){const p=R(x),q=R(y);const w=(p+q).toLowerCase();if(q&&p.slice(-1).toLowerCase()===q[0])continue;if(q&&(q.toLowerCase().slice(0,4)===p.toLowerCase().slice(0,4)||p.toLowerCase().includes(q.toLowerCase())))continue;if(/[aeiouy]{3}/.test(w)||/([^aeiouy])\1\1/.test(w))continue;return p+q}return R(x)+R(y)};
   let first=join(s.a,s.b);
   first=first.replace(/(.)\1\1/g,'$1$1');first=cap(first.toLowerCase());
   let last='';
@@ -161,7 +161,7 @@ const TAV_PL=['Rest','Head','Arms','Inn','Tavern','Alehouse','Hearth','Den','Tap
 const TAV_NM=['Mabel','Old Tom','Hilda','Bram','Greta','Wendel','Mother Moss','Barnaby','Ysolde','Gorm','Marta','Pip','Dorran','Agnes','Fenwick','Elsie'];
 function tavern(o){
   const g=TAV[o.style]||TAV[R(Object.keys(TAV))],A=g.adj,N=g.noun;
-  const pats=[()=>'The '+R(A)+' '+R(N),()=>'The '+R(A)+' '+R(N),()=>'The '+R(N)+' and '+R(N),()=>'The '+R(N)+"'s "+R(TAV_PL),()=>R(TAV_NM)+"'s "+R(TAV_PL),()=>'The '+R(A)+' '+R(N)+' '+R(['Inn','Tavern','Alehouse','Taproom'])];
+  const pats=[()=>'The '+R(A)+' '+R(N),()=>'The '+R(A)+' '+R(N),()=>{const x=R(N);let y=R(N);while(y===x)y=R(N);return 'The '+x+' and '+y},()=>'The '+R(N)+"'s "+R(TAV_PL),()=>R(TAV_NM)+"'s "+R(TAV_PL),()=>'The '+R(A)+' '+R(N)+' '+R(['Inn','Tavern','Alehouse','Taproom'])];
   return title(R(pats)()).replace(/-([a-z])/g,(m,c)=>'-'+c);
 }
 
@@ -176,7 +176,7 @@ const TOWN={
 };
 function town(o){
   const g=TOWN[o.style]||TOWN[R(Object.keys(TOWN))];
-  let n='';for(let i=0;i<20;i++){const a=R(g.a),b=R(g.b);if(a.slice(-1).toLowerCase()===b[0])continue;n=cap((a+b).toLowerCase());break}
+  let n='';for(let i=0;i<20;i++){const a=R(g.a),b=R(g.b);if(a.slice(-1).toLowerCase()===b[0]||a.toLowerCase()===b)continue;n=cap((a+b).toLowerCase());break}
   const r=Math.random();
   if(/village|city|port/.test(o.style||'')&&r<0.12)return R(['Little','Upper','Lower','Old','East','West','North','South'])+' '+n;
   if(r<0.2&&!/dwarven|elven/.test(o.style||''))return n+' '+R(['Cross','Green','Bridge','Market','Hill','End','on-Sea','Abbey']).replace('on-Sea',/port/.test(o.style||'')?'on-Sea':'Down');
