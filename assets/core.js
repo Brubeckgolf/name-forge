@@ -105,6 +105,9 @@ const DND={
   gnome:{m:{a:['Al','Bod','Dim','Fon','Frug','Gim','Glim','Jeb','Kel','Nam','Orr','Roon','Seeb','Sind','War','Zook'],b:['ston','dyn','ble','kin','gle','wick','fen','eck','ryn','bo','zle','ri','bik','dle']},
          f:{a:['Bim','Bree','Car','Ell','Lil','Lor','Nis','Nyx','Or','Roy','Sha','Tan','Wal','Zan','Ella','Fizz'],b:['pin','na','lin','ywick','li','ilin','sa','ybell','la','wyn','ket','nab','ki','yra']},
          last:{a:['Beren','Daerg','Folk','Garr','Nack','Murn','Ning','Raul','Scheppen','Timber','Turen','Cog','Fizzle','Tinker','Gear','Sprocket'],b:['','el','or','ick','le','ers','wick','spark','bottom','widdle','whistle','nose','gadget','sprocket']}},
+  duergar:{m:{a:['Durg','Grak','Thrag','Vorn','Krad','Mord','Zulg','Brug','Skar','Druk','Gorm','Hrak','Turg','Varg','Rhul','Krag'],b:['ath','in','rum','ak','ul','gar','oth','dun','rik','zar','grim','mok','dar','ek']},
+         f:{a:['Ghel','Vra','Druz','Kel','Mor','Thra','Zuld','Hel','Brak','Skel','Vor','Grus','Nurz','Dral','Kesh','Rug'],b:['a','ra','ga','hild','mra','ka','dis','ruth','na','zah','esh','unn','ith','dra']},
+         last:{a:['Ash','Black','Deep','Gray','Grim','Iron','Shadow','Slag','Stone','Under','Cinder','Gloom','Rust','Soot','Dark','Chain'],b:['delve','forge','hammer','vein','shaft','brand','maul','cleaver','chain','helm','pit','grip','heart','anvil']}},
 };
 const EPI=['the Bold','the Grey','the Wanderer','Stormborn','the Quiet','of the Vale','the Unbroken','the Lucky','the Wise','Oathkeeper','the Red','Ashwalker','the Cunning','Lightbringer','the Patient','Duskblade'];
 function dnd(o){
@@ -184,7 +187,29 @@ function town(o){
   return n;
 }
 
-const GENS={band,podcast,dnd,clan,tavern,town};
+
+/* ================= PARTY ================= */
+const PARTY={
+  heroic:{adj:['silver','golden','valiant','dawn','bright','iron','crimson','sun','noble','brave','storm','lion','oak','starlit','white','true'],noun:['blades','shields','lanterns','wardens','oaths','banners','hearts','spears','swords','knights','guardians','lions','griffins','torches','hawks','stars']},
+  mercenary:{adj:['black','red','bloody','iron','grey','rusted','broken','free','hired','grim','gold','dire','scarred','wild','steel','last'],noun:['blades','sellswords','hounds','crows','lances','fangs','wolves','axes','claws','daggers','jackals','vultures','boars','spurs','ravens','coins']},
+  shadowy:{adj:['silent','hidden','whispering','masked','crooked','velvet','midnight','smoke','ashen','shadow','nameless','grey','veiled','black','hollow','quiet'],noun:['daggers','hands','masks','knives','cloaks','ravens','whispers','shadows','fingers','vipers','moths','keys','coins','rats','thorns','locks']},
+  arcane:{adj:['arcane','astral','eldritch','starbound','runic','silver','violet','crystal','moonlit','ember','azure','mystic','gilded','wandering','umbral','elder'],noun:['stars','tomes','sigils','scrolls','candles','wands','owls','orbs','runes','spheres','lanterns','quills','seekers','comets','keys','mirrors']},
+  funny:{adj:['questionable','unpaid','mostly honest','slightly cursed','overconfident','tired','loud','lucky','soggy','reluctant','hungry','lost','accidental','well-meaning','sticky','dramatic'],noun:['heroes','adventurers','goblins','murder hobos','mimics','gremlins','chickens','bards','potatoes','ducks','rogues','geese','snacks','loot goblins','regulars','kobolds']},
+};
+const sg=x=>sing(x).replace(/^ax$/i,'axe');
+const PLACE=['the Vale','the North','Ashford','the Broken Crown','the Last Light','the Deep Roads','Dawn','the Sunken Road','the Red Road','the Lost Coast','the Silver Pass','Thornwick','the Ninth Gate','Saltmouth','the Old Bridge','Blackmere'];
+function party(o){
+  const k=PARTY[o.style]?o.style:R(Object.keys(PARTY)),g=PARTY[k];
+  const A=g.adj,N=g.noun,w=o.word&&o.word.trim();
+  const pats=[()=>'The '+R(A)+' '+R(N),()=>'The '+R(A)+' '+R(N),()=>R(A)+' '+R(N),()=>'The '+R(N)+' of '+R(PLACE),()=>'The '+R(['Three','Four','Five','Six','Seven','Nine'])+' '+R(N),()=>'Order of the '+R(A)+' '+sg(R(N)),()=>R(A)+' '+sg(R(N))+' '+R(['Company','Fellowship','Brigade','Guild','Society','Band'])];
+  if(k==='funny')pats.push(()=>'The '+R(A)+' '+R(N),()=>R(A)+' '+cap(R(N))+' Inc.',()=>'Definitely Not '+R(N),()=>'The '+R(['Tavern','Snack','Side Quest','Wrong Door','Nap','Loot'])+' '+R(['Club','Committee','Society','Union']));
+  if(k==='mercenary')pats.push(()=>'The '+R(A)+' Company',()=>R(A)+' '+R(N)+' for Hire');
+  if(w)pats.push(()=>'The '+w+' '+R(N),()=>R(A)+' '+w,()=>'The '+w+' '+R(['Company','Fellowship','Society','Guild']));
+  for(let t=0;t<12;t++){const n=title(R(pats)());const ws=n.toLowerCase().split(/\s+/).filter(x=>x.length>3);if(!ws.some((x,i)=>ws.some((y,j)=>j>i&&x.slice(0,4)===y.slice(0,4))))return n}
+  return title('The '+R(A)+' '+R(N));
+}
+
+const GENS={band,podcast,dnd,clan,tavern,town,party};
 function generate(kind,o,n){
   const out=new Set(),f=GENS[kind];let guard=0;
   const first=o.letter&&o.letter.trim().toUpperCase();
